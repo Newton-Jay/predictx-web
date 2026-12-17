@@ -7,7 +7,7 @@ import { EmptyState } from "./shared/empty-state"
 // hardcoded constant — mirrors the pattern used in completed-predictions.tsx
 import { useStaking } from "@/hooks/use-staking"
 import { useMockData } from "@/hooks/use-mock-data"
-import { calculatePotentialWinnings } from "@/lib/calculations"
+import { calculatePotentialWinningsFromPools } from "@/lib/calculations"
 
 export function ActiveStakes() {
   // wallet-scoped selector: returns only stakes for the connected address
@@ -40,7 +40,7 @@ export function ActiveStakes() {
         const yesPercentage = total > 0 ? (yesPool / total) * 100 : 50
 
         const winnings = poll
-          ? calculatePotentialWinnings(stake.amount, stake.side, yesPool, noPool)
+          ? calculatePotentialWinningsFromPools(stake.amount, stake.side, yesPool, noPool)
           : null
         const potentialWinnings = winnings?.grossWinnings ?? stake.amount
         const profit = potentialWinnings - stake.amount
