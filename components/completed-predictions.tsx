@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -11,8 +11,6 @@ import {
   ChevronDown,
   ArrowUpDown,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-import { TrendingUp, TrendingDown, Calendar, CheckCircle, Trophy, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { EmptyState } from "./shared/empty-state";
@@ -272,7 +270,12 @@ export function CompletedPredictions() {
   });
 
   const handleClaim = async (stake: Stake) => {
-    if (processingId) return;
+    if (processingId) {
+      toast.info("Another claim is in progress", {
+        description: "Please wait for it to finish before claiming another prediction.",
+      });
+      return;
+    }
     setProcessingId(stake.id);
     setConfirmingStakeId(null);
     try {
@@ -442,23 +445,13 @@ export function CompletedPredictions() {
           <div className="space-y-3">
             {sortedStakes.map((stake) => {
               const won = stake.outcome === "won";
-              const grossPayout =
-                stake.grossPayout ??
-                (stake.profit != null
-                  ? stake.amount + stake.profit / 0.95
-                  : stake.amount);
+              const grossPayout = calculateGrossPayout(
+                stake.amount,
+                stake.profit,
+                stake.grossPayout,
+              );
               const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
               const isClaiming = processingId === stake.id;
-        <div className="space-y-3">
-          {completedStakes.map((stake) => {
-            const won = stake.outcome === "won";
-            const grossPayout = calculateGrossPayout(
-              stake.amount,
-              stake.profit,
-              stake.grossPayout,
-            );
-            const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
-            const isClaiming = processingId === stake.id;
 
               return (
                 <motion.div
@@ -579,6 +572,7 @@ export function CompletedPredictions() {
                         variant="gold"
                         size="sm"
                         loading={isClaiming}
+                        disabled={Boolean(processingId)}
                         onClick={() => setConfirmingStakeId(stake.id)}
                         className="w-full sm:w-auto"
                       >
