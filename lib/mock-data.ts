@@ -1062,7 +1062,7 @@ const SEED_TRANSACTIONS: Transaction[] = [
     type: "stake",
     amount: 200,
     amountXLM: 200 / XLM_USD_RATE,
-    description: 'Staked $200 on "Will Palmer score?" – YES',
+    description: 'Staked $200 on "Will Palmer score a goal?" – YES',
     timestamp: addDays(-3, 10),
     ledger: 50_123_456,
     fee: "100 stroops (0.0000100 XLM)",
