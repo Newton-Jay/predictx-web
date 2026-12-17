@@ -13,8 +13,6 @@ import {
   History,
   Lock,
   ChevronDown,
-  Plus,
-  Minus,
   Wallet
 } from "lucide-react";
 import {
@@ -351,7 +349,12 @@ export function HowItWorksContent() {
           How Outcomes Are Verified
         </h2>
 
-        <div className="overflow-x-auto pb-8 -mx-4 px-4 md:mx-0 md:px-0">
+        <div
+          role="region"
+          aria-label="Resolution stages"
+          tabIndex={0}
+          className="overflow-x-auto pb-8 -mx-4 px-4 md:mx-0 md:px-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
           <div className="min-w-[800px] flex flex-col md:flex-row gap-4 items-stretch">
             {resolutionStages.map((stage, index) => (
               <div key={index} className="flex-1 flex flex-col relative group">
@@ -468,7 +471,39 @@ export function HowItWorksContent() {
           </div>
         </div>
       </section>
+<button
+                id={`faq-trigger-${index}`}
+                onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                aria-expanded={openFaq === index}
+                aria-controls={`faq-panel-${index}`}
+                className="w-full flex items-center justify-between p-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+              >
+                <span className="font-display font-bold text-lg md:text-xl">{faq.q}</span>
+                <motion.div
+                  animate={{ rotate: openFaq === index ? 180 : 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <ChevronDown className={cn(
+                    "w-6 h-6 transition-colors",
+                    openFaq === index ? "text-primary" : "text-muted-foreground"
+                  )} />
+                </motion.div>
+              </button>
 
+              <motion.div
+                id={`faq-panel-${index}`}
+                role="region"
+                aria-labelledby={`faq-trigger-${index}`}
+                aria-hidden={openFaq !== index}
+                inert={openFaq !== index}
+                initial={false}
+                animate={{ height: openFaq === index ? "auto" : 0 }}
+                className="overflow-hidden bg-background-secondary/50"
+              >
+                <div className="p-6 pt-0 text-muted-foreground leading-relaxed">
+                  {faq.a}
+                </div>
+              </motion.div>
       <WalletConnectModal
         open={showWalletModal}
         onClose={() => setShowWalletModal(false)}
