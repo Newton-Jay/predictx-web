@@ -1019,6 +1019,17 @@ if (process.env.NODE_ENV === "development") {
         );
       }
     }
+
+    const opportunityPollIds = new Set(
+      MOCK_VOTING_OPPORTUNITIES.map((opp) => opp.pollId),
+    );
+    for (const pollId of votingPollIds) {
+      if (!opportunityPollIds.has(pollId)) {
+        console.warn(
+          `[MOCK] Voting poll "${pollId}" has status "voting" but no entry in MOCK_VOTING_OPPORTUNITIES.`,
+        );
+      }
+    }
   };
 
   // Defer to avoid TDZ — POLLS and MOCK_VOTING_OPPORTUNITIES are defined
