@@ -58,9 +58,10 @@ function TransactionRow({ tx, index }: { tx: Transaction; index: number }) {
   const meta = TYPE_META[tx.type];
   const Icon = meta.icon;
   const isPositive = meta.amountPrefix === "+";
+  const isFailed = tx.status === "failed";
 
   return (
-    <motion.div
+    <motion.li
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04 }}
@@ -136,18 +137,26 @@ function TransactionRow({ tx, index }: { tx: Transaction; index: number }) {
         <div className="text-right flex-shrink-0">
           <div
             className={`font-display text-lg font-black ${
-              isPositive ? "text-success" : "text-foreground"
+              isFailed
+                ? "text-muted-foreground line-through"
+                : isPositive
+                  ? "text-success"
+                  : "text-foreground"
             }`}
           >
-            {meta.amountPrefix}${tx.amount.toFixed(2)}
+            {isFailed ? "" : meta.amountPrefix}${tx.amount.toFixed(2)}
           </div>
-          <div className="text-xs text-muted-foreground font-mono mt-0.5">
-            {isPositive ? "+" : "−"}
+          <div
+            className={`text-xs text-muted-foreground font-mono mt-0.5 ${
+              isFailed ? "line-through" : ""
+            }`}
+          >
+            {isFailed ? "" : isPositive ? "+" : "−"}
             {tx.amountXLM.toFixed(4)} XLM
           </div>
         </div>
       </div>
-    </motion.div>
+    </motion.li>
   );
 }
 
@@ -196,8 +205,11 @@ function TransactionSummary({ transactions }: { transactions: Transaction[] }) {
 
 export function TransactionHistory() {
   const transactions = useTransactions((s) => s.transactions);
+  const orderedTransactions = [...transactions].sort(
+    (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp),
+  );
 
-  if (transactions.length === 0) {
+  if (orderedTransactions.length === 0) {
     return (
       <EmptyState
         icon={<AlertCircle className="w-10 h-10" />}
@@ -209,13 +221,13 @@ export function TransactionHistory() {
 
   return (
     <div className="space-y-6">
-      <TransactionSummary transactions={transactions} />
+      <TransactionSummary transactions={orderedTransactions} />
 
-      <div className="space-y-3">
-        {transactions.map((tx, i) => (
+      <ul className="space-y-3" aria-label="Transaction history">
+        {orderedTransactions.map((tx, i) => (
           <TransactionRow key={tx.hash} tx={tx} index={i} />
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

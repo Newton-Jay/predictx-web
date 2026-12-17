@@ -126,11 +126,6 @@ export function PollsList({ matchId }: PollsListProps) {
   // Assign the matchId prop to each poll so PollCard has the correct route
   const polls = pollsData.map((p) => ({ ...p, matchId }))
 
-  const filteredPolls =
-    activeCategory === "all"
-      ? polls
-      : polls.filter((p) => p.category === activeCategory)
-
   return (
     <div>
       <Tabs
@@ -150,11 +145,23 @@ export function PollsList({ matchId }: PollsListProps) {
           ))}
         </TabsList>
 
-        <TabsContent value={activeCategory} className="space-y-4">
-          {filteredPolls.map((poll) => (
-            <PollCard key={poll.id} poll={poll} matchId={matchId} />
-          ))}
-        </TabsContent>
+        {CATEGORY_KEYS.map((key) => {
+          const categoryPolls =
+            key === "all" ? polls : polls.filter((poll) => poll.category === key)
+
+          return (
+            <TabsContent
+              key={key}
+              value={key}
+              forceMount
+              className="space-y-4"
+            >
+              {categoryPolls.map((poll) => (
+                <PollCard key={poll.id} poll={poll} matchId={matchId} />
+              ))}
+            </TabsContent>
+          )
+        })}
       </Tabs>
     </div>
   )
