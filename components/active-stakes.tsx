@@ -41,9 +41,8 @@ export function ActiveStakes() {
         const winnings = poll
           ? calculatePotentialWinnings(stake.amount, stake.side, yesPool, noPool)
           : null
-        const potentialWinnings = winnings?.grossWinnings ?? stake.amount
-        const profit = potentialWinnings - stake.amount
-        const roi = (profit / stake.amount) * 100
+        const potentialWinnings = winnings?.netWinnings ?? stake.amount
+        const roi = winnings?.roi ?? 0
 
         return (
           <div
