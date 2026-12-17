@@ -68,7 +68,7 @@ const steps = [
   },
   {
     title: "Collect Winnings",
-    description: "If you predicted correctly, your share of the pool is paid out automatically!",
+    description: "If you predicted correctly, claim your share of the pool from your Dashboard once the 24-hour dispute window closes.",
     icon: Trophy,
     color: "success"
   }
@@ -120,8 +120,8 @@ const resolutionStages = [
   {
     phase: "5. Payout",
     trigger: "After dispute window",
-    description: "Winners receive pool share",
-    duration: "Automatic",
+    description: "Winners claim pool share from Dashboard",
+    duration: "Manual claim",
     color: "border-success"
   }
 ];
@@ -190,7 +190,7 @@ const faqs = [
   },
   {
     q: "When do I get paid?",
-    a: "After the dispute window closes (24h after resolution), winnings are automatically paid to your wallet."
+    a: "After the 24-hour dispute window closes, open your Dashboard and click Claim Winnings on your settled stake to credit your wallet."
   }
 ];
 
