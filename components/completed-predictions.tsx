@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -11,8 +11,6 @@ import {
   ChevronDown,
   ArrowUpDown,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-import { TrendingUp, TrendingDown, Calendar, CheckCircle, Trophy, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { EmptyState } from "./shared/empty-state";
@@ -52,6 +50,15 @@ function truncateTxHash(hash?: string): string {
   const clean = hash.startsWith("0x") ? hash.slice(2) : hash;
   if (clean.length <= 10) return clean;
   return `${clean.slice(0, 4)}...${clean.slice(-4)}`;
+}
+
+/** Formats a USD amount with an explicit sign for non-zero values (e.g. +$50.00, -$250.00). */
+function formatSignedCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    signDisplay: "exceptZero",
+  }).format(amount);
 }
 
 type FilterOption = "all" | "won" | "lost";
@@ -442,23 +449,13 @@ export function CompletedPredictions() {
           <div className="space-y-3">
             {sortedStakes.map((stake) => {
               const won = stake.outcome === "won";
-              const grossPayout =
-                stake.grossPayout ??
-                (stake.profit != null
-                  ? stake.amount + stake.profit / 0.95
-                  : stake.amount);
+              const grossPayout = calculateGrossPayout(
+                stake.amount,
+                stake.profit,
+                stake.grossPayout,
+              );
               const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
               const isClaiming = processingId === stake.id;
-        <div className="space-y-3">
-          {completedStakes.map((stake) => {
-            const won = stake.outcome === "won";
-            const grossPayout = calculateGrossPayout(
-              stake.amount,
-              stake.profit,
-              stake.grossPayout,
-            );
-            const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
-            const isClaiming = processingId === stake.id;
 
               return (
                 <motion.div
@@ -544,7 +541,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-success">
-                            +${payout.profit.toFixed(0)}
+                            {formatSignedCurrency(payout.profit)}
                           </div>
                         </div>
                       </>
@@ -559,7 +556,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-accent">
-                            ${stake.profit?.toFixed(0) ?? `-${stake.amount}`}
+                            {formatSignedCurrency(stake.profit ?? -stake.amount)}
                           </div>
                         </div>
                         <div>
