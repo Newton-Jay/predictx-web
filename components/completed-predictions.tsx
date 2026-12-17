@@ -242,6 +242,32 @@ export function CompletedPredictions() {
   const [filter, setFilter] = useState<FilterOption>("all");
   const [sortBy, setSortBy] = useState<SortOption>("latest");
   const [sortOpen, setSortOpen] = useState(false);
+  const sortContainerRef = useRef<HTMLDivElement>(null);
+  const sortTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!sortContainerRef.current?.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSortOpen(false);
+        sortTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [sortOpen]);
 
   const totalPredictions = completedStakes.length;
   const wonStakes = completedStakes.filter((s) => s.outcome === "won");
@@ -395,10 +421,13 @@ export function CompletedPredictions() {
             />
           </div>
 
-          <div className="relative shrink-0 self-end sm:self-auto">
+          <div ref={sortContainerRef} className="relative shrink-0 self-end sm:self-auto">
             <button
+              ref={sortTriggerRef}
               type="button"
               onClick={() => setSortOpen(!sortOpen)}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
               className="flex items-center gap-2 px-4 py-2 bg-surface border border-border rounded clip-corner text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
             >
               <ArrowUpDown className="h-4 w-4" />
@@ -418,14 +447,17 @@ export function CompletedPredictions() {
                   className="absolute right-0 top-full mt-2 z-50 w-48"
                 >
                   <GlowCard className="p-1">
-                    <div className="relative z-20">
+                    <div className="relative z-20" role="menu">
                       {SORT_OPTIONS.map((opt) => (
                         <button
                           key={opt.key}
                           type="button"
+                          role="menuitemradio"
+                          aria-checked={sortBy === opt.key}
                           onClick={() => {
                             setSortBy(opt.key);
                             setSortOpen(false);
+                            sortTriggerRef.current?.focus();
                           }}
                           className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded transition-colors ${
                             sortBy === opt.key
