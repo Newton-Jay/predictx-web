@@ -59,7 +59,7 @@ describe("analytics emitter", () => {
   it("poll_create fires with pollCategory and matchId", () => {
     const event: AnalyticsEvent = {
       name: "poll_create",
-      pollCategory: "player-event",
+      pollCategory: "player_event",
       matchId: "match-001",
     };
     trackEvent(event);
@@ -67,14 +67,14 @@ describe("analytics emitter", () => {
     expect(mockTrack).toHaveBeenCalledOnce();
     const [name, props] = mockTrack.mock.calls[0];
     expect(name).toBe("poll_create");
-    expect(props).toMatchObject({ pollCategory: "player-event", matchId: "match-001" });
+    expect(props).toMatchObject({ pollCategory: "player_event", matchId: "match-001" });
     expect(props).not.toHaveProperty("address");
   });
 
   it("stake_placed fires with pollCategory, matchId, side, amountUSD", () => {
     const event: AnalyticsEvent = {
       name: "stake_placed",
-      pollCategory: "team-event",
+      pollCategory: "team_event",
       matchId: "match-002",
       side: "yes",
       amountUSD: 50,
@@ -85,7 +85,7 @@ describe("analytics emitter", () => {
     const [name, props] = mockTrack.mock.calls[0];
     expect(name).toBe("stake_placed");
     expect(props).toMatchObject({
-      pollCategory: "team-event",
+      pollCategory: "team_event",
       matchId: "match-002",
       side: "yes",
       amountUSD: 50,
@@ -98,7 +98,7 @@ describe("analytics emitter", () => {
   it("vote_cast fires with pollCategory, matchId, decision", () => {
     const event: AnalyticsEvent = {
       name: "vote_cast",
-      pollCategory: "score-prediction",
+      pollCategory: "score_prediction",
       matchId: "match-003",
       decision: "no",
     };
@@ -107,7 +107,7 @@ describe("analytics emitter", () => {
     const [name, props] = mockTrack.mock.calls[0];
     expect(name).toBe("vote_cast");
     expect(props).toMatchObject({
-      pollCategory: "score-prediction",
+      pollCategory: "score_prediction",
       matchId: "match-003",
       decision: "no",
     });
