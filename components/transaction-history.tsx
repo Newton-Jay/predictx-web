@@ -54,6 +54,15 @@ const TYPE_META: Record<
 
 // ── Row ───────────────────────────────────────────────────────────────────────
 
+const MAX_STAGGERED_ROWS = 8;
+const STAGGER_STEP_SECONDS = 0.04;
+
+// Cap the entrance stagger so long histories don't keep rows invisible for
+// seconds; rows past the first screenful animate together.
+export function getRowStaggerDelay(index: number): number {
+  return Math.min(index, MAX_STAGGERED_ROWS) * STAGGER_STEP_SECONDS;
+}
+
 function TransactionRow({ tx, index }: { tx: Transaction; index: number }) {
   const meta = TYPE_META[tx.type];
   const Icon = meta.icon;
@@ -64,7 +73,7 @@ function TransactionRow({ tx, index }: { tx: Transaction; index: number }) {
     <motion.li
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04 }}
+      transition={{ delay: getRowStaggerDelay(index) }}
       className="bg-surface border border-border clip-corner p-4 hover:border-primary/40 transition-colors"
     >
       <div className="flex items-start justify-between gap-4">
