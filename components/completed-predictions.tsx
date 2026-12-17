@@ -49,9 +49,16 @@ function formatRelativeTime(dateString?: string): string {
   return "Just now";
 }
 
+export function normalizeStellarTxHash(hash?: string): string | null {
+  if (!hash) return null;
+  const trimmed = hash.trim();
+  const clean = trimmed.startsWith("0x") ? trimmed.slice(2) : trimmed;
+  return /^[0-9a-fA-F]{64}$/.test(clean) ? clean : null;
+}
+
 function truncateTxHash(hash?: string): string {
   if (!hash) return "";
-  const clean = hash.startsWith("0x") ? hash.slice(2) : hash;
+  const clean = normalizeStellarTxHash(hash) ?? hash;
   if (clean.length <= 10) return clean;
   return `${clean.slice(0, 4)}...${clean.slice(-4)}`;
 }
@@ -530,15 +537,26 @@ export function CompletedPredictions() {
                       {stake.transactionHash && (
                         <div className="flex items-center gap-1 font-mono text-[11px]">
                           <span className="text-muted-foreground">Tx:</span>
-                          <a
-                            href={`https://stellar.expert/explorer/testnet/tx/${stake.transactionHash}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-foreground/80 hover:text-primary transition-colors underline decoration-dotted"
-                            title="View on StellarExpert"
-                          >
-                            {truncateTxHash(stake.transactionHash)}
-                          </a>
+                          {(() => {
+                            const normalizedHash = normalizeStellarTxHash(
+                              stake.transactionHash,
+                            );
+                            return normalizedHash ? (
+                              <a
+                                href={`https://stellar.expert/explorer/testnet/tx/${normalizedHash}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-foreground/80 hover:text-primary transition-colors underline decoration-dotted"
+                                title="View on StellarExpert"
+                              >
+                                {truncateTxHash(normalizedHash)}
+                              </a>
+                            ) : (
+                              <span className="text-foreground/80">
+                                {truncateTxHash(stake.transactionHash)}
+                              </span>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
