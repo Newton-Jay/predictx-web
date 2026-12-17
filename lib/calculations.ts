@@ -56,6 +56,42 @@ export function calculatePotentialWinnings(
 	};
 }
 
+/**
+ * Like calculatePotentialWinnings, but for pools that already include the
+ * stake (e.g. after placeStake updated the poll pool). The stake is not added
+ * to the winning side or the total again, which would double-count it.
+ */
+export function calculatePotentialWinningsFromPools(
+	stakeAmount: number,
+	side: "yes" | "no",
+	yesPool: number,
+	noPool: number,
+): WinningsCalculation {
+	const winningSidePool = side === "yes" ? yesPool : noPool;
+	const totalPool = yesPool + noPool;
+	if (winningSidePool <= 0 || totalPool <= 0) {
+		return {
+			grossWinnings: 0,
+			platformFee: 0,
+			netWinnings: 0,
+			profit: -stakeAmount,
+			roi: -100,
+		};
+	}
+	const gross = (stakeAmount / winningSidePool) * totalPool;
+	const fee = gross * PLATFORM_FEE_PERCENTAGE;
+	const net = gross - fee;
+	const profit = net - stakeAmount;
+	const roi = (profit / stakeAmount) * 100;
+	return {
+		grossWinnings: gross,
+		platformFee: fee,
+		netWinnings: net,
+		profit,
+		roi,
+	};
+}
+
 export function calculatePoolPercentages(yesPool: number, noPool: number) {
 	const total = yesPool + noPool;
 	if (!total) return { yes: 50, no: 50 };
