@@ -1037,6 +1037,15 @@ export const MOCK_VOTING_OPPORTUNITIES: VotingOpportunity[] = [
     evidence: "Match ended without red cards per official report",
   },
   {
+    // m6-p4: (8100 + 2900) * 0.005 = 55
+    pollId: "m6-p4",
+    matchId: "m6",
+    matchName: "Everton vs Wolves",
+    question: "Will both teams score?",
+    reward: 55,
+    evidence: "Full-time — Everton 2 - 1 Wolves (both teams scored)",
+  },
+  {
     // m6-p5: (4300 + 6700) * 0.005 = 55
     pollId: "m6-p5",
     matchId: "m6",
