@@ -151,6 +151,8 @@ describe("calculatePoolPercentages", () => {
     // yes = 33.33 → 33, no = 66.67 → 67
     expect(Number.isInteger(result.yes)).toBe(true);
     expect(Number.isInteger(result.no)).toBe(true);
+    expect(result.yes).toBe(33);
+    expect(result.no).toBe(67);
   });
 
   it("yes and no percentages reflect pool sizes proportionally", () => {
