@@ -260,7 +260,7 @@ export const MATCHES: Match[] = [
   },
 ];
 
-// ── Polls (4–5 per match, 28 total) ───────────────────────────────────────────
+// ── Polls (4–5 per match, 27 total) ───────────────────────────────────────────
 export const POLLS: Poll[] = [
   // m1 — Chelsea vs Manchester United
   {
