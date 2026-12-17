@@ -1,6 +1,13 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
 import { DashboardTabs } from "@/components/dashboard"
 import { BadgesStrip } from "@/components/dashboard/badges-strip"
+
+export const metadata: Metadata = {
+  title: "My Predictions | PredictX",
+  description:
+    "Track your active stakes, pending resolutions, voting opportunities, and prediction history on PredictX.",
+}
 
 export default function DashboardPage() {
   return (
