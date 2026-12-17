@@ -13,6 +13,9 @@ import { getTeamColor } from "@/lib/team-colors";
 /** Fallback label when a match has no league field or an unrecognised value. */
 const FALLBACK_LEAGUE_LABEL = "Football";
 
+const MATCH_LINK_FOCUS_CLASSES =
+    "block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 interface MatchCardProps {
     match: Match;
     /** Polls that are still accepting stakes. */
@@ -82,7 +85,7 @@ export function MatchCard({
         };
 
     return (
-        <Link href={`/match/${match.id}`} className="block h-full outline-none">
+        <Link href={`/match/${match.id}`} className={MATCH_LINK_FOCUS_CLASSES}>
             <GlowCard
                 variant={isLive ? "success" : "default"}
                 className={`h-full flex flex-col transition-opacity duration-300 ${isCompleted ? "opacity-60 hover:opacity-100" : ""
