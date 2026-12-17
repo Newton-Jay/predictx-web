@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -11,8 +11,6 @@ import {
   ChevronDown,
   ArrowUpDown,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
-import { TrendingUp, TrendingDown, Calendar, CheckCircle, Trophy, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { EmptyState } from "./shared/empty-state";
@@ -21,7 +19,11 @@ import { GlowCard } from "./shared/glow-card";
 import { GamingTabs } from "./shared/gaming-tabs";
 import { useStaking } from "@/hooks/use-staking";
 import { useWallet } from "@/hooks/use-wallet";
-import { calculateCompletedPayout, calculateGrossPayout } from "@/lib/calculations";
+import {
+  calculateCompletedPayout,
+  calculateGrossPayout,
+  formatCurrency,
+} from "@/lib/calculations";
 import { XLM_USD_RATE } from "@/lib/constants";
 import type { Stake } from "@/lib/mock-data";
 
@@ -52,6 +54,15 @@ function truncateTxHash(hash?: string): string {
   const clean = hash.startsWith("0x") ? hash.slice(2) : hash;
   if (clean.length <= 10) return clean;
   return `${clean.slice(0, 4)}...${clean.slice(-4)}`;
+}
+
+/** Formats a USD amount with an explicit sign for non-zero values (e.g. +$50.00, -$250.00). */
+function formatSignedCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    signDisplay: "exceptZero",
+  }).format(amount);
 }
 
 type FilterOption = "all" | "won" | "lost";
@@ -352,7 +363,7 @@ export function CompletedPredictions() {
             <div
               className={`font-display text-2xl font-black ${totalProfit >= 0 ? "text-success" : "text-accent"}`}
             >
-              {totalProfit >= 0 ? "+" : ""}${totalProfit.toFixed(0)}
+              {formatSignedCurrency(totalProfit)}
             </div>
           </div>
           <div className="bg-surface border border-border clip-corner p-4">
@@ -360,7 +371,7 @@ export function CompletedPredictions() {
               Best Win
             </div>
             <div className="font-display text-2xl font-black text-success">
-              +${bestWin.toFixed(0)}
+              {formatSignedCurrency(bestWin)}
             </div>
           </div>
           <div className="bg-surface border border-border clip-corner p-4">
@@ -368,7 +379,7 @@ export function CompletedPredictions() {
               Worst Loss
             </div>
             <div className="font-display text-2xl font-black text-accent">
-              {worstLoss < 0 ? `-$${Math.abs(worstLoss).toFixed(0)}` : "$0"}
+              {worstLoss < 0 ? formatSignedCurrency(worstLoss) : formatCurrency(0)}
             </div>
           </div>
         </div>
@@ -442,23 +453,13 @@ export function CompletedPredictions() {
           <div className="space-y-3">
             {sortedStakes.map((stake) => {
               const won = stake.outcome === "won";
-              const grossPayout =
-                stake.grossPayout ??
-                (stake.profit != null
-                  ? stake.amount + stake.profit / 0.95
-                  : stake.amount);
+              const grossPayout = calculateGrossPayout(
+                stake.amount,
+                stake.profit,
+                stake.grossPayout,
+              );
               const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
               const isClaiming = processingId === stake.id;
-        <div className="space-y-3">
-          {completedStakes.map((stake) => {
-            const won = stake.outcome === "won";
-            const grossPayout = calculateGrossPayout(
-              stake.amount,
-              stake.profit,
-              stake.grossPayout,
-            );
-            const payout = won ? calculateCompletedPayout(stake.amount, grossPayout) : null;
-            const isClaiming = processingId === stake.id;
 
               return (
                 <motion.div
