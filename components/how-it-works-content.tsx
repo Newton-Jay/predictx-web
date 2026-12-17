@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Calendar,
   Target,
@@ -197,6 +197,7 @@ const faqs = [
 export function HowItWorksContent() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showWalletModal, setShowWalletModal] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <div className="space-y-32">
@@ -214,10 +215,18 @@ export function HowItWorksContent() {
             {steps.map((step, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -100 : 100 }}
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 0, x: 0 }
+                    : { opacity: 0, x: index % 2 === 0 ? -100 : 100 }
+                }
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: index * 0.1 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.8, delay: index * 0.1 }
+                }
                 className={cn(
                   "flex flex-col md:flex-row items-center gap-8",
                   index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
@@ -419,7 +428,7 @@ export function HowItWorksContent() {
                 <span className="font-display font-bold text-lg md:text-xl">{faq.q}</span>
                 <motion.div
                   animate={{ rotate: openFaq === index ? 180 : 0 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
                 >
                   <ChevronDown className={cn(
                     "w-6 h-6 transition-colors",
@@ -432,6 +441,7 @@ export function HowItWorksContent() {
                 id={`faq-panel-${index}`}
                 initial={false}
                 animate={{ height: openFaq === index ? "auto" : 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
                 className="overflow-hidden bg-background-secondary/50"
               >
                 <div className="p-6 pt-0 text-muted-foreground leading-relaxed">
