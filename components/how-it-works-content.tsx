@@ -259,7 +259,7 @@ export function HowItWorksContent() {
           <h2 className="font-display text-3xl md:text-4xl font-black uppercase mb-4 text-glow-success text-success">
             How the Pool System Works
           </h2>
-          <p className="text-muted-foreground text-xl capitalize">Visual walkthrough: "Will Palmer score a goal?"</p>
+          <p className="text-muted-foreground text-xl">Visual walkthrough: "Will Palmer score a goal?"</p>
         </div>
 
         <GlowCard className="max-w-4xl mx-auto backdrop-blur-md bg-surface/40">
