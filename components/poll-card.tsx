@@ -11,7 +11,7 @@ import { useUIStore } from "@/lib/ui-store"
 import { useCountdown } from "@/hooks/use-countdown"
 import type { Poll, Match, PollCategory, LockTime } from "@/lib/mock-data"
 import { lockTimeLabel } from "@/lib/mock-data"
-import { getLockTargetISO, isPollLocked } from "@/lib/calculations"
+import { formatCurrency, getLockTargetISO, isPollLocked } from "@/lib/calculations"
 import { getTeamColor } from "@/lib/team-colors"
 
 export interface PollCardProps {
@@ -285,7 +285,7 @@ export function PollCard({
                   Total Pool
                 </p>
                 <p className="font-mono font-bold text-gold text-glow-gold text-sm">
-                  ${total.toLocaleString()}
+                  {formatCurrency(total)}
                 </p>
               </div>
             </div>
