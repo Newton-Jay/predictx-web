@@ -1,11 +1,52 @@
 "use client"
 
-import { Calendar, MapPin, Trophy, Users } from "lucide-react"
-import { useMockData } from "@/hooks/use-mock-data"
+import { Calendar, Clock, MapPin, Trophy, Users } from "lucide-react"
 import { useMemo } from "react"
+import { useMockData } from "@/hooks/use-mock-data"
+import { CountdownTimer } from "@/components/shared/countdown-timer"
+import { TeamBadge } from "@/components/shared/team-badge"
+import { getTeamColor } from "@/lib/team-colors"
 
 interface MatchHeaderProps {
   matchId: string
+}
+
+const usdCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+function formatUsdPool(amount: number): string {
+  const safeAmount = Number.isFinite(amount) ? amount : 0
+  return usdCurrencyFormatter.format(safeAmount)
+}
+
+function StatusBadge({ status }: { status: string }) {
+  if (status === "live") {
+    return (
+      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-success/15 text-success border border-success/40">
+        <span className="w-2 h-2 rounded-full bg-success animate-pulse shrink-0" />
+        Live Now
+      </span>
+    )
+  }
+
+  if (status === "completed") {
+    return (
+      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-white/10 text-muted-foreground border border-border">
+        Completed
+      </span>
+    )
+  }
+
+  return (
+    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-primary/15 text-primary border border-primary/40">
+      <Clock className="w-3.5 h-3.5" />
+      Upcoming
+    </span>
+  )
 }
 
 export function MatchHeader({ matchId }: MatchHeaderProps) {
@@ -19,6 +60,24 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
 
   const totalPool = polls.reduce((sum, p) => sum + p.yesPool + p.noPool, 0)
   const totalParticipants = polls.reduce((sum, p) => sum + p.participants, 0)
+  const formattedTotalPool = formatUsdPool(totalPool)
+
+  const isLive = match.status === "live"
+  const isCompleted = match.status === "completed"
+  const isUpcoming = match.status === "upcoming"
+  const showScore = (isLive || isCompleted) && Boolean(match.score)
+
+  const homeTeam = {
+    id: `home-${match.id}`,
+    name: match.homeTeam,
+    primaryColor: getTeamColor(match.homeTeam),
+  }
+
+  const awayTeam = {
+    id: `away-${match.id}`,
+    name: match.awayTeam,
+    primaryColor: getTeamColor(match.awayTeam),
+  }
 
   const kickoff = new Date(match.kickoff)
   const formattedDate = kickoff.toLocaleDateString("en-US", {
@@ -34,11 +93,15 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
   return (
     <div className="bg-background-secondary border-b border-primary/20">
       <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
-        <div className="flex items-center gap-3 mb-6">
-          <Trophy className="h-6 w-6 text-gold" />
-          <span className="text-sm font-bold text-gold uppercase tracking-wider">
-            {match.league ?? "Football"}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <Trophy className="h-6 w-6 text-gold" />
+            <span className="text-sm font-bold text-gold uppercase tracking-wider">
+              {match.league ?? "Football"}
+            </span>
+          </div>
+
+          <StatusBadge status={match.status} />
         </div>
 
         {/* Fixture Page Title (accessible and visual #314) */}
@@ -48,31 +111,56 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
 
         <div className="grid lg:grid-cols-[1fr_auto_1fr] gap-8 items-center mb-8">
           {/* Home Team */}
-          <div className="text-center lg:text-right">
-            <div className="inline-block px-6 py-3 bg-surface clip-corner-lg border border-primary/30 mb-3">
-              <h2 className="font-display text-4xl sm:text-5xl font-black uppercase text-primary text-glow-cyan">
+          <div className="flex flex-col items-center lg:items-end text-center lg:text-right gap-3">
+            <div className="flex items-center gap-3 px-6 py-3 bg-surface clip-corner-lg border border-primary/30">
+              <TeamBadge team={homeTeam} size="md" className="lg:hidden" />
+              <h2 className="font-display text-3xl sm:text-5xl font-black uppercase text-primary text-glow-cyan">
                 {match.homeTeam}
               </h2>
+              <TeamBadge team={homeTeam} size="md" className="hidden lg:inline-flex" />
             </div>
+            {showScore && match.score && (
+              <div className="font-display text-4xl font-black text-foreground">
+                {match.score.home}
+              </div>
+            )}
             <div className="text-sm text-muted-foreground">Home</div>
           </div>
 
-          {/* VS Badge */}
-          <div className="flex justify-center">
-            <div className="relative">
-              <div className="w-24 h-24 rounded-full bg-surface border-4 border-primary flex items-center justify-center glow-cyan">
-                <span className="font-display text-3xl font-black text-primary">VS</span>
-              </div>
+          {/* Center Score / Countdown / VS */}
+          <div className="flex flex-col items-center justify-center gap-3">
+            <div className="w-24 h-24 rounded-full bg-surface border-4 border-primary flex items-center justify-center glow-cyan">
+              <span className="font-display text-3xl font-black text-primary">VS</span>
             </div>
+
+            {isLive && (
+              <span className="text-success font-mono font-bold text-xs uppercase tracking-widest">
+                In Play
+              </span>
+            )}
+
+            {isUpcoming && (
+              <CountdownTimer
+                targetTime={match.kickoff}
+                compact
+                className="text-primary font-mono text-base"
+              />
+            )}
           </div>
 
           {/* Away Team */}
-          <div className="text-center lg:text-left">
-            <div className="inline-block px-6 py-3 bg-surface clip-corner-lg border border-primary/30 mb-3">
-              <h2 className="font-display text-4xl sm:text-5xl font-black uppercase text-primary text-glow-cyan">
+          <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-3">
+            <div className="flex items-center gap-3 px-6 py-3 bg-surface clip-corner-lg border border-primary/30">
+              <TeamBadge team={awayTeam} size="md" />
+              <h2 className="font-display text-3xl sm:text-5xl font-black uppercase text-primary text-glow-cyan">
                 {match.awayTeam}
               </h2>
             </div>
+            {showScore && match.score && (
+              <div className="font-display text-4xl font-black text-foreground">
+                {match.score.away}
+              </div>
+            )}
             <div className="text-sm text-muted-foreground">Away</div>
           </div>
         </div>
@@ -109,7 +197,7 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
             <Trophy className="h-5 w-5 text-gold" />
             <div>
               <div className="text-xs text-muted-foreground">Total Pool</div>
-              <div className="font-bold text-gold">${totalPool.toLocaleString()}</div>
+              <div className="font-bold text-gold">{formattedTotalPool}</div>
             </div>
           </div>
         </div>

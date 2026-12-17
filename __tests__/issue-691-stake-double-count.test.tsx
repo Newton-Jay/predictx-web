@@ -74,7 +74,7 @@ describe("Issue #691 - no double counting of the stake", () => {
 
   it("renders the projection from the post-stake pools", () => {
     const html = renderToStaticMarkup(<ActiveStakes />);
-    expect(html).toContain("$145.45");
-    expect(html).not.toContain("$141.67");
+    expect(html).toContain("$138.18");
+    expect(html).not.toContain("$134.58");
   });
 });

@@ -7,7 +7,7 @@ import { EmptyState } from "./shared/empty-state"
 // hardcoded constant — mirrors the pattern used in completed-predictions.tsx
 import { useStaking } from "@/hooks/use-staking"
 import { useMockData } from "@/hooks/use-mock-data"
-import { calculatePotentialWinningsFromPools } from "@/lib/calculations"
+import { calculatePotentialWinningsFromPools, calculatePoolPercentages } from "@/lib/calculations"
 
 export function ActiveStakes() {
   // wallet-scoped selector: returns only stakes for the connected address
@@ -36,15 +36,13 @@ export function ActiveStakes() {
 
         const yesPool = poll?.yesPool ?? 0
         const noPool = poll?.noPool ?? 0
-        const total = yesPool + noPool
-        const yesPercentage = total > 0 ? (yesPool / total) * 100 : 50
+        const { yes: yesPercentage } = calculatePoolPercentages(yesPool, noPool)
 
         const winnings = poll
           ? calculatePotentialWinningsFromPools(stake.amount, stake.side, yesPool, noPool)
           : null
-        const potentialWinnings = winnings?.grossWinnings ?? stake.amount
-        const profit = potentialWinnings - stake.amount
-        const roi = (profit / stake.amount) * 100
+        const potentialWinnings = winnings?.netWinnings ?? stake.amount
+        const roi = winnings?.roi ?? 0
 
         return (
           <div
@@ -75,32 +73,42 @@ export function ActiveStakes() {
                     <div className="text-xs text-muted-foreground mb-1">Your Stake</div>
                     <div className="font-mono font-bold text-lg">${stake.amount}</div>
                   </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1">Potential Win</div>
-                    <div className="font-mono font-bold text-lg text-gold">${potentialWinnings.toFixed(2)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1">Potential ROI</div>
-                    <div
-                      className={`font-mono font-bold text-lg ${roi > 0 ? "text-success" : roi < 0 ? "text-accent" : "text-muted-foreground"}`}
-                    >
-                      {roi > 0 ? "+" : ""}{roi.toFixed(0)}%
+                  {poll ? (
+                    <>
+                      <div>
+                        <div className="text-xs text-muted-foreground mb-1">Potential Win</div>
+                        <div className="font-mono font-bold text-lg text-gold">${potentialWinnings.toFixed(2)}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-muted-foreground mb-1">Potential ROI</div>
+                        <div
+                          className={`font-mono font-bold text-lg ${roi > 0 ? "text-success" : roi < 0 ? "text-accent" : "text-muted-foreground"}`}
+                        >
+                          {roi > 0 ? "+" : ""}{roi.toFixed(0)}%
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      Poll unavailable
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Pool Status */}
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-success font-bold">YES ${yesPool.toLocaleString()}</span>
-                    <span className="text-accent font-bold">NO ${noPool.toLocaleString()}</span>
+                {poll && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-success font-bold">YES ${yesPool.toLocaleString()}</span>
+                      <span className="text-accent font-bold">NO ${noPool.toLocaleString()}</span>
+                    </div>
+                    <Progress
+                      value={yesPercentage}
+                      aria-label={`Pool distribution: ${yesPercentage}% YES`}
+                      className="h-3"
+                    />
                   </div>
-                  <Progress
-                    value={yesPercentage}
-                    aria-label={`Pool distribution: ${yesPercentage}% YES`}
-                    className="h-3"
-                  />
-                </div>
+                )}
               </div>
             </div>
           </div>

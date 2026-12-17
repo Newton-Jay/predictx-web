@@ -1,12 +1,7 @@
 import { PLATFORM_FEE_PERCENTAGE, XLM_USD_RATE } from "@/lib/constants";
 
-export interface WinningsCalculation {
-	grossWinnings: number;
-	platformFee: number;
-	netWinnings: number;
-	profit: number;
-	roi: number;
-}
+import type { WinningsCalculation } from "@/types";
+export type { WinningsCalculation };
 
 export const PLATFORM_FEE = PLATFORM_FEE_PERCENTAGE;
 const FEE = PLATFORM_FEE_PERCENTAGE;

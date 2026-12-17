@@ -19,7 +19,11 @@ import { GlowCard } from "./shared/glow-card";
 import { GamingTabs } from "./shared/gaming-tabs";
 import { useStaking } from "@/hooks/use-staking";
 import { useWallet } from "@/hooks/use-wallet";
-import { calculateCompletedPayout, calculateGrossPayout } from "@/lib/calculations";
+import {
+  calculateCompletedPayout,
+  calculateGrossPayout,
+  formatCurrency,
+} from "@/lib/calculations";
 import { XLM_USD_RATE } from "@/lib/constants";
 import type { Stake } from "@/lib/mock-data";
 
@@ -45,11 +49,27 @@ function formatRelativeTime(dateString?: string): string {
   return "Just now";
 }
 
+export function normalizeStellarTxHash(hash?: string): string | null {
+  if (!hash) return null;
+  const trimmed = hash.trim();
+  const clean = trimmed.startsWith("0x") ? trimmed.slice(2) : trimmed;
+  return /^[0-9a-fA-F]{64}$/.test(clean) ? clean : null;
+}
+
 function truncateTxHash(hash?: string): string {
   if (!hash) return "";
-  const clean = hash.startsWith("0x") ? hash.slice(2) : hash;
+  const clean = normalizeStellarTxHash(hash) ?? hash;
   if (clean.length <= 10) return clean;
   return `${clean.slice(0, 4)}...${clean.slice(-4)}`;
+}
+
+/** Formats a USD amount with an explicit sign for non-zero values (e.g. +$50.00, -$250.00). */
+function formatSignedCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    signDisplay: "exceptZero",
+  }).format(amount);
 }
 
 type FilterOption = "all" | "won" | "lost";
@@ -229,6 +249,32 @@ export function CompletedPredictions() {
   const [filter, setFilter] = useState<FilterOption>("all");
   const [sortBy, setSortBy] = useState<SortOption>("latest");
   const [sortOpen, setSortOpen] = useState(false);
+  const sortContainerRef = useRef<HTMLDivElement>(null);
+  const sortTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sortOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!sortContainerRef.current?.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSortOpen(false);
+        sortTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [sortOpen]);
 
   const totalPredictions = completedStakes.length;
   const wonStakes = completedStakes.filter((s) => s.outcome === "won");
@@ -270,7 +316,12 @@ export function CompletedPredictions() {
   });
 
   const handleClaim = async (stake: Stake) => {
-    if (processingId) return;
+    if (processingId) {
+      toast.info("Another claim is in progress", {
+        description: "Please wait for it to finish before claiming another prediction.",
+      });
+      return;
+    }
     setProcessingId(stake.id);
     setConfirmingStakeId(null);
     try {
@@ -350,7 +401,7 @@ export function CompletedPredictions() {
             <div
               className={`font-display text-2xl font-black ${totalProfit >= 0 ? "text-success" : "text-accent"}`}
             >
-              {totalProfit >= 0 ? "+" : ""}${totalProfit.toFixed(0)}
+              {formatSignedCurrency(totalProfit)}
             </div>
           </div>
           <div className="bg-surface border border-border clip-corner p-4">
@@ -358,7 +409,7 @@ export function CompletedPredictions() {
               Best Win
             </div>
             <div className="font-display text-2xl font-black text-success">
-              +${bestWin.toFixed(0)}
+              {formatSignedCurrency(bestWin)}
             </div>
           </div>
           <div className="bg-surface border border-border clip-corner p-4">
@@ -366,7 +417,7 @@ export function CompletedPredictions() {
               Worst Loss
             </div>
             <div className="font-display text-2xl font-black text-accent">
-              {worstLoss < 0 ? `-$${Math.abs(worstLoss).toFixed(0)}` : "$0"}
+              {worstLoss < 0 ? formatSignedCurrency(worstLoss) : formatCurrency(0)}
             </div>
           </div>
         </div>
@@ -382,10 +433,13 @@ export function CompletedPredictions() {
             />
           </div>
 
-          <div className="relative shrink-0 self-end sm:self-auto">
+          <div ref={sortContainerRef} className="relative shrink-0 self-end sm:self-auto">
             <button
+              ref={sortTriggerRef}
               type="button"
               onClick={() => setSortOpen(!sortOpen)}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
               className="flex items-center gap-2 px-4 py-2 bg-surface border border-border rounded clip-corner text-sm font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
             >
               <ArrowUpDown className="h-4 w-4" />
@@ -405,14 +459,17 @@ export function CompletedPredictions() {
                   className="absolute right-0 top-full mt-2 z-50 w-48"
                 >
                   <GlowCard className="p-1">
-                    <div className="relative z-20">
+                    <div className="relative z-20" role="menu">
                       {SORT_OPTIONS.map((opt) => (
                         <button
                           key={opt.key}
                           type="button"
+                          role="menuitemradio"
+                          aria-checked={sortBy === opt.key}
                           onClick={() => {
                             setSortBy(opt.key);
                             setSortOpen(false);
+                            sortTriggerRef.current?.focus();
                           }}
                           className={`w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded transition-colors ${
                             sortBy === opt.key
@@ -485,15 +542,26 @@ export function CompletedPredictions() {
                       {stake.transactionHash && (
                         <div className="flex items-center gap-1 font-mono text-[11px]">
                           <span className="text-muted-foreground">Tx:</span>
-                          <a
-                            href={`https://stellar.expert/explorer/testnet/tx/${stake.transactionHash}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-foreground/80 hover:text-primary transition-colors underline decoration-dotted"
-                            title="View on StellarExpert"
-                          >
-                            {truncateTxHash(stake.transactionHash)}
-                          </a>
+                          {(() => {
+                            const normalizedHash = normalizeStellarTxHash(
+                              stake.transactionHash,
+                            );
+                            return normalizedHash ? (
+                              <a
+                                href={`https://stellar.expert/explorer/testnet/tx/${normalizedHash}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-foreground/80 hover:text-primary transition-colors underline decoration-dotted"
+                                title="View on StellarExpert"
+                              >
+                                {truncateTxHash(normalizedHash)}
+                              </a>
+                            ) : (
+                              <span className="text-foreground/80">
+                                {truncateTxHash(stake.transactionHash)}
+                              </span>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>
@@ -512,7 +580,9 @@ export function CompletedPredictions() {
                     </div>
                     <div>
                       <div className="text-xs text-muted-foreground mb-1">Stake</div>
-                      <div className="text-sm font-mono font-bold">${stake.amount}</div>
+                      <div className="text-sm font-mono font-bold">
+                        {formatCurrency(stake.amount)}
+                      </div>
                     </div>
                     {won && payout ? (
                       <>
@@ -532,7 +602,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-success">
-                            +${payout.profit.toFixed(0)}
+                            {formatSignedCurrency(payout.profit)}
                           </div>
                         </div>
                       </>
@@ -547,7 +617,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-accent">
-                            ${stake.profit?.toFixed(0) ?? `-${stake.amount}`}
+                            {formatSignedCurrency(stake.profit ?? -stake.amount)}
                           </div>
                         </div>
                         <div>
@@ -567,6 +637,7 @@ export function CompletedPredictions() {
                         variant="gold"
                         size="sm"
                         loading={isClaiming}
+                        disabled={Boolean(processingId)}
                         onClick={() => setConfirmingStakeId(stake.id)}
                         className="w-full sm:w-auto"
                       >

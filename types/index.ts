@@ -461,22 +461,16 @@ export interface CreatePollForm {
  * Soroban contract without requiring a rename of any existing field.
  */
 export interface WinningsCalculation {
-  /** USD value the user intends to stake. */
-  stakeAmount: number;
-  /** Which outcome the user is staking on. */
-  side: "yes" | "no";
-  /** Current total USD in the "yes" pool at calculation time. */
-  currentYesPool: number;
-  /** Current total USD in the "no" pool at calculation time. */
-  currentNoPool: number;
   /** Gross USD winnings if the user's side wins (before platform fee deduction). */
-  estimatedWinnings: number;
-  /** Estimated gross return on investment as a percentage. */
-  estimatedROI: number;
-  /** Platform fee deducted from gross winnings (PLATFORM_FEE_PERCENTAGE × estimatedWinnings). */
+  grossWinnings: number;
+  /** Platform fee deducted from gross winnings (PLATFORM_FEE_PERCENTAGE × grossWinnings). */
   platformFee: number;
   /** Net USD winnings after deducting the platform fee. */
   netWinnings: number;
+  /** Net USD profit (netWinnings − stakeAmount). */
+  profit: number;
+  /** Estimated net return on investment as a percentage. */
+  roi: number;
   // ── Soroban: fields populated by the on-chain contract ───────────────────
   /** Soroban: Stake amount in stroops; used when invoking the contract directly. */
   stakeAmountStroops?: bigint;

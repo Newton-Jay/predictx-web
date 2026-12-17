@@ -260,7 +260,7 @@ export const MATCHES: Match[] = [
   },
 ];
 
-// ── Polls (4–5 per match, 28 total) ───────────────────────────────────────────
+// ── Polls (4–5 per match, 27 total) ───────────────────────────────────────────
 export const POLLS: Poll[] = [
   // m1 — Chelsea vs Manchester United
   {
@@ -873,11 +873,8 @@ export const MOCK_STAKES: Stake[] = [
     grossPayout: 157.89, // net payout = 150.00, profit = 50.00 (5% platform fee)
     profit: calculateCompletedPayout(100, 157.89).profit,
     roi: calculateCompletedPayout(100, 157.89).roi,
-    grossPayout: 150,
-    profit: calculateCompletedPayout(100, 150).profit,
-    roi: calculateCompletedPayout(100, 150).roi,
     resolvedAt: addDays(-1, 14),
-    transactionHash: "0xa1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abc3d4",
+    transactionHash: "a1b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abc3d4",
     wallet: SEED_WALLET,
     stakedWithinFirst5Min: true,
   },
@@ -894,11 +891,8 @@ export const MOCK_STAKES: Stake[] = [
     grossPayout: 336.84, // net payout = 320.00, profit = 120.00 (5% platform fee)
     profit: calculateCompletedPayout(200, 336.84).profit,
     roi: calculateCompletedPayout(200, 336.84).roi,
-    grossPayout: 320,
-    profit: calculateCompletedPayout(200, 320).profit,
-    roi: calculateCompletedPayout(200, 320).roi,
     resolvedAt: addDays(-2, 11),
-    transactionHash: "0xb2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a",
+    transactionHash: "b2c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a",
     wallet: SEED_WALLET,
   },
   {
@@ -914,14 +908,8 @@ export const MOCK_STAKES: Stake[] = [
     grossPayout: 460.00, // net payout = 437.00, profit = 187.00 (5% platform fee)
     profit: calculateCompletedPayout(250, 460.00).profit,
     roi: calculateCompletedPayout(250, 460.00).roi,
-    grossPayout: 437,
-    profit: calculateCompletedPayout(250, 437).profit,
-    roi: calculateCompletedPayout(250, 437).roi,
     resolvedAt: addDays(-3, 16),
-    transactionHash: "0xc3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b",
-    outcome: "lost",
-    profit: -250,
-    roi: -100.0,
+    transactionHash: "c3d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b",
     wallet: SEED_WALLET,
   },
   {
@@ -937,14 +925,8 @@ export const MOCK_STAKES: Stake[] = [
     grossPayout: 936.84, // net payout = 890.00, profit = 490.00 (5% platform fee)
     profit: calculateCompletedPayout(400, 936.84).profit,
     roi: calculateCompletedPayout(400, 936.84).roi,
-    grossPayout: 750,
-    profit: calculateCompletedPayout(400, 750).profit,
-    roi: calculateCompletedPayout(400, 750).roi,
     resolvedAt: addDays(-4, 18),
-    transactionHash: "0xd4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c",
-    outcome: "lost",
-    profit: -400,
-    roi: -100.0,
+    transactionHash: "d4e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c",
     wallet: SEED_WALLET,
   },
   {
@@ -960,7 +942,7 @@ export const MOCK_STAKES: Stake[] = [
     profit: -100,
     roi: -100.0,
     resolvedAt: addDays(-5, 12),
-    transactionHash: "0xe5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c4d",
+    transactionHash: "e5f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c4d",
     wallet: SEED_WALLET,
   },
   {
@@ -976,7 +958,7 @@ export const MOCK_STAKES: Stake[] = [
     profit: -300,
     roi: -100.0,
     resolvedAt: addDays(-6, 10),
-    transactionHash: "0xf60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c4d5e",
+    transactionHash: "f60718293a4b5c6d7e8f901234567890abcdef1234567890abcdef1a2b3c4d5e",
     wallet: SEED_WALLET,
   },
 ];
@@ -1019,6 +1001,17 @@ if (process.env.NODE_ENV === "development") {
         );
       }
     }
+
+    const opportunityPollIds = new Set(
+      MOCK_VOTING_OPPORTUNITIES.map((opp) => opp.pollId),
+    );
+    for (const pollId of votingPollIds) {
+      if (!opportunityPollIds.has(pollId)) {
+        console.warn(
+          `[MOCK] Voting poll "${pollId}" has status "voting" but no entry in MOCK_VOTING_OPPORTUNITIES.`,
+        );
+      }
+    }
   };
 
   // Defer to avoid TDZ — POLLS and MOCK_VOTING_OPPORTUNITIES are defined
@@ -1034,7 +1027,7 @@ export const MOCK_VOTING_OPPORTUNITIES: VotingOpportunity[] = [
     matchName: "Everton vs Wolves",
     question: "Will Everton win?",
     reward: 60,
-    evidence: "Match in progress — vote on the final result",
+    evidence: "Full-time — Everton defeated Wolves 2 - 1",
   },
   {
     // m6-p2: (5400 + 5600) * 0.005 = 55
@@ -1053,6 +1046,15 @@ export const MOCK_VOTING_OPPORTUNITIES: VotingOpportunity[] = [
     question: "Will there be a red card?",
     reward: 55,
     evidence: "Match ended without red cards per official report",
+  },
+  {
+    // m6-p4: (8100 + 2900) * 0.005 = 55
+    pollId: "m6-p4",
+    matchId: "m6",
+    matchName: "Everton vs Wolves",
+    question: "Will both teams score?",
+    reward: 55,
+    evidence: "Full-time — Everton 2 - 1 Wolves (both teams scored)",
   },
   {
     // m6-p5: (4300 + 6700) * 0.005 = 55
@@ -1080,7 +1082,7 @@ const SEED_TRANSACTIONS: Transaction[] = [
     type: "stake",
     amount: 200,
     amountXLM: 200 / XLM_USD_RATE,
-    description: 'Staked $200 on "Will Palmer score?" – YES',
+    description: 'Staked $200 on "Will Palmer score a goal?" – YES',
     timestamp: addDays(-3, 10),
     ledger: 50_123_456,
     fee: "100 stroops (0.0000100 XLM)",
