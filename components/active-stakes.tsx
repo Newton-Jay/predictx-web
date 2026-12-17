@@ -74,32 +74,42 @@ export function ActiveStakes() {
                     <div className="text-xs text-muted-foreground mb-1">Your Stake</div>
                     <div className="font-mono font-bold text-lg">${stake.amount}</div>
                   </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1">Potential Win</div>
-                    <div className="font-mono font-bold text-lg text-gold">${potentialWinnings.toFixed(2)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground mb-1">Potential ROI</div>
-                    <div
-                      className={`font-mono font-bold text-lg ${roi > 0 ? "text-success" : roi < 0 ? "text-accent" : "text-muted-foreground"}`}
-                    >
-                      {roi > 0 ? "+" : ""}{roi.toFixed(0)}%
+                  {poll ? (
+                    <>
+                      <div>
+                        <div className="text-xs text-muted-foreground mb-1">Potential Win</div>
+                        <div className="font-mono font-bold text-lg text-gold">${potentialWinnings.toFixed(2)}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-muted-foreground mb-1">Potential ROI</div>
+                        <div
+                          className={`font-mono font-bold text-lg ${roi > 0 ? "text-success" : roi < 0 ? "text-accent" : "text-muted-foreground"}`}
+                        >
+                          {roi > 0 ? "+" : ""}{roi.toFixed(0)}%
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      Poll unavailable
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Pool Status */}
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-success font-bold">YES ${yesPool.toLocaleString()}</span>
-                    <span className="text-accent font-bold">NO ${noPool.toLocaleString()}</span>
+                {poll && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-success font-bold">YES ${yesPool.toLocaleString()}</span>
+                      <span className="text-accent font-bold">NO ${noPool.toLocaleString()}</span>
+                    </div>
+                    <Progress
+                      value={yesPercentage}
+                      aria-label={`Pool distribution: ${yesPercentage}% YES`}
+                      className="h-3"
+                    />
                   </div>
-                  <Progress
-                    value={yesPercentage}
-                    aria-label={`Pool distribution: ${yesPercentage}% YES`}
-                    className="h-3"
-                  />
-                </div>
+                )}
               </div>
             </div>
           </div>
