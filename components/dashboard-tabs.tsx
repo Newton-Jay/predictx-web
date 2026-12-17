@@ -14,6 +14,16 @@ import { Button } from "./ui/button"
 const VALID_TABS = ["active", "pending", "completed", "transactions"] as const
 type TabValue = (typeof VALID_TABS)[number]
 
+const TAB_ITEMS: ReadonlyArray<{ value: TabValue; label: string }> = [
+  { value: "active", label: "Active Stakes" },
+  { value: "pending", label: "Pending Resolution" },
+  { value: "completed", label: "Completed" },
+  { value: "transactions", label: "Transactions" },
+]
+
+const TAB_TRIGGER_CLASS =
+  "shrink-0 whitespace-nowrap data-[state=active]:bg-primary data-[state=active]:text-background font-bold uppercase text-xs sm:text-sm tracking-wider px-3.5 sm:px-6 h-full"
+
 function isValidTab(value: string | null): value is TabValue {
   return VALID_TABS.includes(value as TabValue)
 }
@@ -41,46 +51,29 @@ export function DashboardTabs() {
       typeof window !== "undefined" &&
       window.confirm("Reset all demo data (polls, stakes, votes, and wallet) to initial state?")
     ) {
-      resetAllData();
-      window.location.reload();
+      resetAllData()
+      window.location.reload()
     }
-  };
+  }
 
   return (
-    <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-        <TabsList className="bg-surface border-2 border-border h-14 p-1">
-          <TabsTrigger
-            value="active"
-            className="data-[state=active]:bg-primary data-[state=active]:text-background font-bold uppercase text-sm tracking-wider px-6 h-full"
-          >
-            Active Stakes
-          </TabsTrigger>
-          <TabsTrigger
-            value="pending"
-            className="data-[state=active]:bg-primary data-[state=active]:text-background font-bold uppercase text-sm tracking-wider px-6 h-full"
-          >
-            Pending Resolution
-          </TabsTrigger>
-          <TabsTrigger
-            value="completed"
-            className="data-[state=active]:bg-primary data-[state=active]:text-background font-bold uppercase text-sm tracking-wider px-6 h-full"
-          >
-            Completed
-          </TabsTrigger>
-          <TabsTrigger
-            value="transactions"
-            className="data-[state=active]:bg-primary data-[state=active]:text-background font-bold uppercase text-sm tracking-wider px-6 h-full"
-          >
-            Transactions
-          </TabsTrigger>
-        </TabsList>
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full min-w-0">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-8 min-w-0">
+        <div className="w-full sm:w-auto max-w-full overflow-x-auto">
+          <TabsList className="bg-surface border-2 border-border h-14 p-1 w-max">
+            {TAB_ITEMS.map(({ value, label }) => (
+              <TabsTrigger key={value} value={value} className={TAB_TRIGGER_CLASS}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         <Button
           variant="outline"
           size="sm"
           onClick={handleReset}
-          className="border-primary/40 text-muted-foreground hover:text-foreground hover:border-primary gap-2"
+          className="shrink-0 self-start sm:self-auto border-primary/40 text-muted-foreground hover:text-foreground hover:border-primary gap-2"
         >
           <RotateCcw className="h-4 w-4" />
           Reset Demo Data
