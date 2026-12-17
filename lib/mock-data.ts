@@ -1016,7 +1016,7 @@ export const MOCK_VOTING_OPPORTUNITIES: VotingOpportunity[] = [
     matchName: "Everton vs Wolves",
     question: "Will Everton win?",
     reward: 60,
-    evidence: "Match in progress — vote on the final result",
+    evidence: "Full-time — Everton defeated Wolves 2 - 1",
   },
   {
     // m6-p2: (5400 + 5600) * 0.005 = 55
