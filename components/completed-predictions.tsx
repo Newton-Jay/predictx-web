@@ -316,7 +316,12 @@ export function CompletedPredictions() {
   });
 
   const handleClaim = async (stake: Stake) => {
-    if (processingId) return;
+    if (processingId) {
+      toast.info("Another claim is in progress", {
+        description: "Please wait for it to finish before claiming another prediction.",
+      });
+      return;
+    }
     setProcessingId(stake.id);
     setConfirmingStakeId(null);
     try {
@@ -632,6 +637,7 @@ export function CompletedPredictions() {
                         variant="gold"
                         size="sm"
                         loading={isClaiming}
+                        disabled={Boolean(processingId)}
                         onClick={() => setConfirmingStakeId(stake.id)}
                         className="w-full sm:w-auto"
                       >
