@@ -8,6 +8,18 @@ interface MatchHeaderProps {
   matchId: string
 }
 
+const usdCurrencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+function formatUsdPool(amount: number): string {
+  const safeAmount = Number.isFinite(amount) ? amount : 0
+  return usdCurrencyFormatter.format(safeAmount)
+}
+
 export function MatchHeader({ matchId }: MatchHeaderProps) {
   const getMatch = useMockData((state) => state.getMatch)
   const getPolls = useMockData((state) => state.getPolls)
@@ -19,6 +31,7 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
 
   const totalPool = polls.reduce((sum, p) => sum + p.yesPool + p.noPool, 0)
   const totalParticipants = polls.reduce((sum, p) => sum + p.participants, 0)
+  const formattedTotalPool = formatUsdPool(totalPool)
 
   const kickoff = new Date(match.kickoff)
   const formattedDate = kickoff.toLocaleDateString("en-US", {
@@ -109,7 +122,7 @@ export function MatchHeader({ matchId }: MatchHeaderProps) {
             <Trophy className="h-5 w-5 text-gold" />
             <div>
               <div className="text-xs text-muted-foreground">Total Pool</div>
-              <div className="font-bold text-gold">${totalPool.toLocaleString()}</div>
+              <div className="font-bold text-gold">{formattedTotalPool}</div>
             </div>
           </div>
         </div>
