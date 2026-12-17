@@ -557,7 +557,9 @@ export function CompletedPredictions() {
                     </div>
                     <div>
                       <div className="text-xs text-muted-foreground mb-1">Stake</div>
-                      <div className="text-sm font-mono font-bold">${stake.amount}</div>
+                      <div className="text-sm font-mono font-bold">
+                        {formatCurrency(stake.amount)}
+                      </div>
                     </div>
                     {won && payout ? (
                       <>
