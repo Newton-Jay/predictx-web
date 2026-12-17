@@ -579,7 +579,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-success">
-                            +${payout.profit.toFixed(0)}
+                            {formatSignedCurrency(payout.profit)}
                           </div>
                         </div>
                       </>
@@ -594,7 +594,7 @@ export function CompletedPredictions() {
                         <div>
                           <div className="text-xs text-muted-foreground mb-1">P/L</div>
                           <div className="text-sm font-mono font-bold text-accent">
-                            ${stake.profit?.toFixed(0) ?? `-${stake.amount}`}
+                            {formatSignedCurrency(stake.profit ?? -stake.amount)}
                           </div>
                         </div>
                         <div>
